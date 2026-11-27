@@ -1,5 +1,5 @@
 /* Offline support for POS and cash register calculators. */
-const CACHE_NAME = 'confronto-pwa-v48';
+const CACHE_NAME = 'confronto-pwa-v49';
 const ASSETS = [
   '/',
   '/index.html',
