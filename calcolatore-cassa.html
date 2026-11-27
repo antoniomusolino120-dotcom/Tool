@@ -171,7 +171,7 @@
       .cassa-page .calculate{height:58px;margin-top:10px}
       .cassa-page .result-stage{padding-top:76px;padding-bottom:40px}
     }
-  </style>
+  .offer-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;margin:24px 0}.cassa-page .offer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.offer-card{min-width:0;border:1px solid #777;border-radius:14px;padding:18px 5px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;color:#fff;background:#000}.offer-card:first-child{background:#fff;color:#000;border-color:#fff}.offer-card svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.offer-label{font-size:clamp(11px,2.8vw,16px);font-weight:700;min-height:2.5em;display:grid;place-items:center}.offer-rate{font-size:clamp(23px,6vw,48px);font-weight:800;letter-spacing:-.055em;white-space:nowrap}.offer-price{font-size:clamp(20px,5.5vw,36px);font-weight:800;letter-spacing:-.05em}.offer-caption{font-size:clamp(10px,2.5vw,14px);opacity:.8}.offer-annual{border-top:1px solid currentColor;width:100%;padding-top:10px;font-size:clamp(13px,3.4vw,23px);font-weight:750;overflow-wrap:anywhere}.offer-annual .offer-caption{display:block;font-weight:400;margin-bottom:5px}.result-stage{overflow-y:auto;overflow-x:hidden;align-items:flex-start;padding:85px 12px 24px}.result-content{width:min(100%,850px);margin:auto}.cassa-page .result-content{width:min(100%,850px)}.cassa-page .result-stage{padding-left:12px;padding-right:12px}.exception{margin:0 auto}.pricing-indicator{background:#000!important}.pricing-indicator[data-level="10"]{background:#888!important}.pricing-indicator[data-level="20"]{background:#fff!important;border:1px solid #000}.cassa-page .pricing-indicator.accessory-promo-on::after{background:#888}.offer-grid .offer-card strong{font-variant-numeric:tabular-nums}@media(max-width:360px){.offer-grid{gap:4px}.offer-card{padding:12px 3px}.offer-rate{font-size:22px}}</style>
 
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png">
@@ -299,7 +299,7 @@
     <button class="back" type="button" id="back" aria-label="Torna alla configurazione"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7M7 12h13"/></svg></button>
     <div class="result-content">
       <section class="summary-card" aria-label="Dettaglio cassa">
-        <div class="summary-top"><div class="summary-product" id="result-product">Cassa Standard</div><strong class="summary-price" id="result-price">1.500,00 €</strong></div>
+        <div class="summary-top"><div class="summary-product" id="result-product">Cassa Standard</div></div>
         <div class="summary-label">Dotazione inclusa</div>
         <p class="summary-included">Stampante fiscale · Cassetto · Modulo fatture</p>
         <div class="summary-label extras-title">Accessori aggiuntivi</div>
@@ -310,18 +310,7 @@
           <strong class="discount-value" id="accessory-discount-value">−0,00 €</strong>
         </div>
       </section>
-      <div class="discount-block" id="discount-block" hidden>
-        <div class="discount-row"><span class="discount-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3H4a1 1 0 0 0-1 1v8l9 9 9-9-9-9Z"/><circle cx="8" cy="8" r="1.5"/></svg>Sconto disponibilità magazzino</span><strong class="discount-value" id="discount-value">−0,00 €</strong></div>
-        <div class="stock-section">
-          
-          <p class="stock-caption">Disponibilità da confermare con il responsabile commerciale</p>
-        </div>
-      </div>
-      <div class="total-hero"><div class="total-heading">TOTALE UNA TANTUM</div><span class="old-total" id="list-total" hidden>1.500,00 €</span><strong id="result-total" aria-live="polite">1.500,00 €</strong><div class="saving" id="saving" hidden></div></div>
-      <div class="rate-block">
-        <div class="rate-heading">TASSO PROPOSTO SUL TRANSATO</div>
-        <div class="big-rate" aria-live="polite"><span id="number">0,84</span><span class="unit">%</span></div>
-      </div>
+      <div class="offer-grid" id="offers" aria-live="polite"></div>
       <section class="exception" aria-label="Condizioni commerciali">
         <div class="exception-title">
           <svg class="exception-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 20 6v5.4c0 4.9-3.3 8.2-8 10.1-4.7-1.9-8-5.2-8-10.1V6l8-3.5Z"/><path d="m8.7 12 2.4 2.4 4.5-4.8"/></svg>
@@ -345,7 +334,7 @@
   var cassaType='standard';
   var accessoryQty={tablet:0,base:0,scanner:0,comande:0,fiscale:0};
   // Prezzo e commissione crescono insieme.
-  var cassaPrices=FlatPricing.prices;
+
   // Numero promozionale casuale 1–7: non è un dato di inventario.
   // Viene mostrato solo nelle proposte scontate; conferma richiesta al responsabile.
   var extras=[{"id":"tablet","name":"Tablet aggiuntivo","price":399},{"id":"base","name":"Base di ricarica POS","price":99},{"id":"scanner","name":"Scanner","price":99},{"id":"comande","name":"Stampante per comande","price":399},{"id":"fiscale","name":"Stampante fiscale aggiuntiva","price":499}];
@@ -359,6 +348,7 @@
   var loadingRun=0;
   var $=function(id){return document.getElementById(id)};
   var fmt=new Intl.NumberFormat('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
+function renderOffers(tpv,rateFn,priceFn){var labels=priceFn?['Prima uscita','Dalla seconda uscita']:['Prima uscita','Seconda uscita','Dalla terza uscita'];var icons=['<path d="M8 21h8M12 17v4M7 4h10v7a5 5 0 0 1-10 0zM7 6H3v2a4 4 0 0 0 4 4M17 6h4v2a4 4 0 0 1-4 4"/>','<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11"/><path d="m9 12 2 2 4-4"/>','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'];var money=new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'});$('offers').innerHTML=labels.map(function(label,i){var level=pricingLevel+i*5,rate=rateFn(level);return '<article class="offer-card"><svg viewBox="0 0 24 24" aria-hidden="true">'+icons[i]+'</svg><div class="offer-label">'+label+'</div>'+(priceFn?'<strong class="offer-price">'+money.format(priceFn(level))+'</strong><span class="offer-caption">Totale una tantum</span>':'')+'<strong class="offer-rate">'+fmt.format(rate)+'%</strong><span class="offer-caption">Tasso POS</span><div class="offer-annual"><span class="offer-caption">Commissioni annue</span>'+money.format(tpv*rate/100)+'</div></article>';}).join('');}
   function floorRate(rate){
     // Tronca al centesimo di punto percentuale, correggendo solo
     // i minimi errori binari dei valori esatti.
@@ -580,23 +570,11 @@
     updateAnnualEquivalent();
     if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
     var requiresCustomOffer=tpv>500000;
-    $('exception-heading').textContent=requiresCustomOffer?'Proposta su misura':'Condizioni straordinarie';
+    $('exception-heading').textContent='Condizioni straordinarie';
     $('exception-description').textContent='L’eventuale applicazione di un tasso o di un prezzo inferiore è subordinata all’approvazione del responsabile commerciale.'
       +(requiresCustomOffer?' Per transati superiori a 500.000 € annui, il tasso personalizzato richiede il confronto con il responsabile commerciale.':'');
-    var offeredRate=FlatPricing.rate(tpv,share.corp,share.intl,pricingLevel,true);
-    $('number').textContent=fmt.format(floorRate(offeredRate));
-    var cassaPrice=cassaPrices[cassaType][pricingLevel];
     $('result-product').textContent=cassaType==='standard'?'Cassa Standard':'Cassa Premium';
-    var listPrice=cassaPrices[cassaType][20];
-    var discount=listPrice-cassaPrice;
-    var discounted=discount>0;
-    $('result-price').textContent=euro(listPrice);
-    $('discount-block').hidden=!discounted;
-    if(discounted){
-      $('discount-value').textContent='−'+euro(discount);
-
-    }
-    var total=cassaPrice,accessorySubtotal=0,individualDiscountSubtotal=0,rows=$('result-extras');
+    var total=0,accessorySubtotal=0,individualDiscountSubtotal=0,rows=$('result-extras');
     rows.replaceChildren();
     var hasExtras=false;
     extras.forEach(function(item){
@@ -633,15 +611,7 @@
     var accessoryDiscount=accessoryPromo?accessorySubtotal:individualDiscountSubtotal;
     $('accessory-discount').hidden=accessoryDiscount===0;
     if(accessoryDiscount>0)$('accessory-discount-value').textContent='−'+euro(accessoryDiscount);
-    $('result-total').textContent=euro(total);
-    var totalDiscount=discount+accessoryDiscount;
-    $('list-total').hidden=totalDiscount===0;
-    $('saving').hidden=totalDiscount===0;
-    if(totalDiscount>0){
-      var listTotal=total+totalDiscount;
-      $('list-total').textContent=euro(listTotal);
-      $('saving').textContent='Risparmi '+euro(totalDiscount)+' (−'+fmt.format(totalDiscount/listTotal*100)+'%)';
-    }
+    renderOffers(tpv,function(level){return FlatPricing.rate(tpv,share.corp,share.intl,level,true);},function(level){return FlatPricing.price(cassaType,level)+total;});
     if(history.pushState)history.pushState({result:true},'','#risultato');
     startLoading();
   });
