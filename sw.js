@@ -1,9 +1,10 @@
 /* Offline support for comparison, POS and cash register calculators. */
-const CACHE_NAME = 'confronto-pwa-v35';
+const CACHE_NAME = 'confronto-pwa-v36';
 const ASSETS = [
   '/',
   '/index.html',
-  '/confronto.html',
+  '/presentazione.html',
+  '/pricing.js',
   '/calcolatore.html',
   '/calcolatore-cassa.html',
   '/manifest.webmanifest',

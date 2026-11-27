@@ -313,7 +313,7 @@
       <div class="discount-block" id="discount-block" hidden>
         <div class="discount-row"><span class="discount-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3H4a1 1 0 0 0-1 1v8l9 9 9-9-9-9Z"/><circle cx="8" cy="8" r="1.5"/></svg>Sconto disponibilità magazzino</span><strong class="discount-value" id="discount-value">−0,00 €</strong></div>
         <div class="stock-section">
-          <div class="stock-row" aria-live="polite"><span class="stock-count" id="stock-count">–</span><span id="stock-label">dispositivi rimasti in magazzino</span></div>
+          
           <p class="stock-caption">Disponibilità da confermare con il responsabile commerciale</p>
         </div>
       </div>
@@ -333,7 +333,7 @@
   </main>
 
 </div>
-<script>
+<script src="./pricing.js"></script><script>
 (function(){
   'use strict';
   var points=[[48000,1.44],[80000,1.20],[100000,1.09],[150000,.94],[200000,.90],[216000,.89],[250000,.87],[300000,.84],[350000,.81],[400000,.79],[450000,.77],[500000,.75]];
@@ -344,15 +344,15 @@
   var accessoryDiscounts={tablet:false,base:false,scanner:false,comande:false,fiscale:false};
   var cassaType='standard';
   var accessoryQty={tablet:0,base:0,scanner:0,comande:0,fiscale:0};
-  // L'offerta Cassa e inversa al tasso POS: rosso (+20%) prezzo basso, giallo (+10%) intermedio, verde (base) prezzo alto.
-  var cassaPrices={standard:{0:1995,10:1745,20:1500},premium:{0:2995,10:2490,20:1990}};
+  // Prezzo e commissione crescono insieme.
+  var cassaPrices=FlatPricing.prices;
   // Numero promozionale casuale 1–7: non è un dato di inventario.
   // Viene mostrato solo nelle proposte scontate; conferma richiesta al responsabile.
   var extras=[{"id":"tablet","name":"Tablet aggiuntivo","price":399},{"id":"base","name":"Base di ricarica POS","price":99},{"id":"scanner","name":"Scanner","price":99},{"id":"comande","name":"Stampante per comande","price":399},{"id":"fiscale","name":"Stampante fiscale aggiuntiva","price":499}];
   var money=new Intl.NumberFormat('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2});
   function euro(value){return money.format(value)+' €';}
   var LOADING_MS=15000;
-  var loadingMessages=['Stiamo calcolando il tuo tasso…','Analizziamo il tuo transato annuo…','Valutiamo le giacenze in magazzino…','Stiamo preparando la tua offerta…'];
+  var loadingMessages=['Stiamo calcolando il tuo tasso…','Analizziamo il tuo transato annuo…','Valutiamo le condizioni economiche…','Stiamo preparando la tua offerta…'];
   var messageTimers=[];
   var loadTimer=null;
   var loadingStarted=0;
@@ -583,20 +583,18 @@
     $('exception-heading').textContent=requiresCustomOffer?'Proposta su misura':'Condizioni straordinarie';
     $('exception-description').textContent='L’eventuale applicazione di un tasso o di un prezzo inferiore è subordinata all’approvazione del responsabile commerciale.'
       +(requiresCustomOffer?' Per transati superiori a 500.000 € annui, il tasso personalizzato richiede il confronto con il responsabile commerciale.':'');
-    var posRate=base(Math.min(tpv,500000))+.5*(share.corp+share.intl)/100;
-    var cassaReferenceRate=posRate*.90;
-    var offeredRate=cassaReferenceRate*(1+pricingLevel/100);
+    var offeredRate=FlatPricing.rate(tpv,share.corp,share.intl,pricingLevel,true);
     $('number').textContent=fmt.format(floorRate(offeredRate));
     var cassaPrice=cassaPrices[cassaType][pricingLevel];
     $('result-product').textContent=cassaType==='standard'?'Cassa Standard':'Cassa Premium';
-    var listPrice=cassaPrices[cassaType][0];
+    var listPrice=cassaPrices[cassaType][20];
     var discount=listPrice-cassaPrice;
     var discounted=discount>0;
     $('result-price').textContent=euro(listPrice);
     $('discount-block').hidden=!discounted;
     if(discounted){
       $('discount-value').textContent='−'+euro(discount);
-      $('stock-count').textContent=String(Math.floor(Math.random()*7)+1);
+
     }
     var total=cassaPrice,accessorySubtotal=0,individualDiscountSubtotal=0,rows=$('result-extras');
     rows.replaceChildren();
