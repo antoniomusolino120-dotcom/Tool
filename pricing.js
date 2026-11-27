@@ -10,4 +10,4 @@
     }
     return points[points.length-1][1];
   }
-  function rate(tpv,corp,intl,level,cassa){var r=base(Math.min(tpv,500000))+.5*(corp+intl)/100;return Math.floor(Math.max(cassa?.79:0,r)*(1+level/100)*100+1e-12)/100}g.FlatPricing={rate,price:function(type,level){return Math.round((type==='premium'?1995:1500)*(100+level))/100;}}})(window);
+  function rate(tpv,corp,intl,level,cassa){var r=base(Math.min(tpv,500000))+.5*(corp+intl)/100;return Math.floor(Math.max(cassa?.79:0,r)*(1+level/100)*100+1e-12)/100}g.FlatPricing={rate,price:function(type,level){var prices=type==='premium'?{0:1990,5:2240,10:2490,15:2740,20:2745,25:2995}:{0:1500,5:1625,10:1745,15:1870,20:1870,25:1995};return prices[level];}}})(window);
