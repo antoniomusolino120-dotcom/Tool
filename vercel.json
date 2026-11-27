@@ -1,7 +1,0 @@
-{
-  "functions": {
-    "api/foto.js": {
-      "includeFiles": "foto/**"
-    }
-  }
-}
